@@ -1,0 +1,30 @@
+{
+  "default": {
+    "name": "Standard Audio LPF",
+    "resistance_ohm": 10000,
+    "capacitance_farad": 1.6e-9,
+    "input_voltage_v": 1.0,
+    "description": "fc ≈ 10 kHz, suitable for audio prefilter"
+  },
+  "bass": {
+    "name": "Bass Emphasis",
+    "resistance_ohm": 47000,
+    "capacitance_farad": 680e-12,
+    "input_voltage_v": 1.0,
+    "description": "fc ≈ 5 kHz, emphasizes bass range"
+  },
+  "midrange": {
+    "name": "Midrange Focus",
+    "resistance_ohm": 22000,
+    "capacitance_farad": 330e-12,
+    "input_voltage_v": 1.0,
+    "description": "fc ≈ 22 kHz, extended high-frequency"
+  },
+  "treble": {
+    "name": "Extended HF",
+    "resistance_ohm": 4700,
+    "capacitance_farad": 1e-9,
+    "input_voltage_v": 1.0,
+    "description": "fc ≈ 34 kHz, for ultra-high-frequency"
+  }
+}
