@@ -1,30 +1,50 @@
 {
   "default": {
-    "name": "Standard Audio LPF",
-    "resistance_ohm": 10000,
-    "capacitance_farad": 1.6e-9,
-    "input_voltage_v": 1.0,
-    "description": "fc ≈ 10 kHz, suitable for audio prefilter"
+    "name": "12AX7 Standard Monoblock",
+    "triode_model": "12AX7",
+    "plate_voltage_v": 330,
+    "plate_resistor_ohm": 180000,
+    "cathode_resistor_ohm": 18000,
+    "cathode_capacitor_farad": 10e-6,
+    "grid_bias_v": -2.0,
+    "input_impedance_ohm": 100000,
+    "grid_resistor_ohm": 1000000,
+    "description": "12AX7 triode preamp, Av ≈ 10x (20dB), fully balanced/differential monoblock configuration. Plate load 180k, cathode degeneration 18k."
   },
-  "bass": {
-    "name": "Bass Emphasis",
-    "resistance_ohm": 47000,
-    "capacitance_farad": 680e-12,
-    "input_voltage_v": 1.0,
-    "description": "fc ≈ 5 kHz, emphasizes bass range"
+  "high_gain": {
+    "name": "12AX7 High Gain",
+    "triode_model": "12AX7",
+    "plate_voltage_v": 350,
+    "plate_resistor_ohm": 220000,
+    "cathode_resistor_ohm": 12000,
+    "cathode_capacitor_farad": 22e-6,
+    "grid_bias_v": -1.5,
+    "input_impedance_ohm": 100000,
+    "grid_resistor_ohm": 1000000,
+    "description": "12AX7 optimized for ~15x gain (23dB). Higher plate load, reduced cathode degeneration. Suitable for lower-level sources."
   },
-  "midrange": {
-    "name": "Midrange Focus",
-    "resistance_ohm": 22000,
-    "capacitance_farad": 330e-12,
-    "input_voltage_v": 1.0,
-    "description": "fc ≈ 22 kHz, extended high-frequency"
+  "ecc83": {
+    "name": "ECC83 Standard Monoblock",
+    "triode_model": "ECC83",
+    "plate_voltage_v": 330,
+    "plate_resistor_ohm": 180000,
+    "cathode_resistor_ohm": 18000,
+    "cathode_capacitor_farad": 10e-6,
+    "grid_bias_v": -2.0,
+    "input_impedance_ohm": 100000,
+    "grid_resistor_ohm": 1000000,
+    "description": "ECC83 (equivalent to 12AX7), Av ≈ 10x. Drop-in replacement for 12AX7 with similar characteristics. European variant."
   },
-  "treble": {
-    "name": "Extended HF",
-    "resistance_ohm": 4700,
-    "capacitance_farad": 1e-9,
-    "input_voltage_v": 1.0,
-    "description": "fc ≈ 34 kHz, for ultra-high-frequency"
+  "low_gain": {
+    "name": "12AU7 Low Gain Output",
+    "triode_model": "12AU7",
+    "plate_voltage_v": 330,
+    "plate_resistor_ohm": 100000,
+    "cathode_resistor_ohm": 8200,
+    "cathode_capacitor_farad": 22e-6,
+    "grid_bias_v": -1.0,
+    "input_impedance_ohm": 100000,
+    "grid_resistor_ohm": 1000000,
+    "description": "12AU7 triode with lower mu (mu~20), suitable for output stage or lower-gain preamp. Av ≈ 8-10x. Better linearity, lower impedance output."
   }
 }

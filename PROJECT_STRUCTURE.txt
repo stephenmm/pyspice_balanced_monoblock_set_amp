@@ -1,0 +1,314 @@
+================================================================================
+BALANCED MONOBLOCK TRIODE AMPLIFIER - PySpice Design Project
+================================================================================
+
+PROJECT STRUCTURE
+─────────────────────────────────────────────────────────────────────────────
+
+pyspice_balanced_monoblock_set_amp/
+│
+├── CORE ANALYSIS MODULES
+│   ├── amplifier_analysis.py         (19 KB, 451 lines)
+│   │   ├── TriodeAmplifierConfig    - Configuration dataclass
+│   │   ├── create_triode_amplifier_circuit()
+│   │   ├── define_triode_model()
+│   │   ├── run_ac_analysis()        - Frequency response (20Hz-100kHz)
+│   │   ├── run_transient_analysis() - Time-domain simulation
+│   │   ├── calculate_amplifier_metrics()
+│   │   ├── plot_frequency_response() - Bode plots
+│   │   └── analyze_amplifier()      - Complete pipeline
+│   │
+│   ├── example_triode_amplifier.py   (5.2 KB, 163 lines)
+│   │   ├── Example 1: 12AX7 Standard (Av ≈ 10x)
+│   │   ├── Example 2: 12AX7 High-Gain (Av ≈ 15x)
+│   │   ├── Example 3: ECC83 Variant
+│   │   └── Example 4: 12AU7 Output Stage
+│   │
+│   └── [LEGACY] filter_analysis.py  (13 KB) - Original filter module
+│       └── Kept for reference; not part of triode design
+│
+├── CONFIGURATION & DESIGN PARAMETERS
+│   ├── configs.json                 (1.8 KB)
+│   │   ├── "default"   - 12AX7 Standard Monoblock (Av ≈ 10x)
+│   │   ├── "high_gain" - 12AX7 High-Gain variant (Av ≈ 15x)
+│   │   ├── "ecc83"     - ECC83 (European 12AX7 equivalent)
+│   │   └── "low_gain"  - 12AU7 Output Stage (Av ≈ 8-10x)
+│   │
+│   └── environment.yml               - Conda dependencies
+│
+├── DOCUMENTATION
+│   ├── README.md                    (8.8 KB) - User guide & API docs
+│   │   ├── Features
+│   │   ├── Quick start guide
+│   │   ├── Configuration table
+│   │   ├── Gain design equations
+│   │   ├── Circuit architecture
+│   │   ├── Module API reference
+│   │   └── Design guide
+│   │
+│   ├── IMPLEMENTATION_SUMMARY.md     (7.0 KB) - This transformation
+│   │   ├── What was created
+│   │   ├── Design specifications
+│   │   ├── Analysis capabilities
+│   │   ├── Usage examples
+│   │   └── Future enhancements
+│   │
+│   ├── TRIODE_AMPLIFIER_DESIGN.md    (7.0 KB) - Design reference
+│   │   ├── Circuit architecture
+│   │   ├── Design characteristics
+│   │   ├── Voltage gain design
+│   │   ├── Files created/modified
+│   │   ├── Output metrics
+│   │   ├── Triode specifications
+│   │   └── Next steps / extensions
+│   │
+│   ├── DEVELOPMENT.md                (8.8 KB) - Developer guide
+│   ├── RUN_GUIDE.md                  (2.4 KB) - Quick reference
+│   ├── FILE_MANIFEST.md              (10 KB)  - File relationships
+│   └── PROJECT_SUMMARY.txt           - Original project overview
+│
+├── TESTING
+│   └── tests/
+│       └── test_filter_analysis.py   (280+ lines) - [LEGACY]
+│           └── Kept for reference; tests original filter module
+│
+├── EXAMPLES & OUTPUT
+│   ├── example_usage.py              (4.6 KB) - [LEGACY] Filter examples
+│   ├── amplifier_examples_output/    - Generated example results
+│   ├── results/                      - Analysis output directory
+│   └── examples_output/              - Filter examples output [LEGACY]
+│
+└── REPOSITORY CONFIG
+    ├── .github/
+    │   └── instructions/
+    │       └── copilot-instructions.md
+    │
+    └── .gitignore                     - Git configuration
+
+================================================================================
+CIRCUIT ARCHITECTURE
+═════════════════════════════════════════════════════════════════════════════
+
+INPUT STAGE (Single-Ended Triode)
+──────────────────────────────────────────────────────────────────────────────
+                                                    +330V Supply
+                                                       │
+        AC Input ───[Coupling Cap]─┐             [Plate Load]
+                                   │            [180k Default]
+                              [Grid Coupling]       │
+                                   │          Triode Plate ──┬──── OUTPUT_P
+                                 Grid          │     │       │   (Non-inverted)
+                              ├────────────────┤    [Load]
+                              │    │                  │
+                         [Grid Leak R]              GND
+                         [1M default]
+                              │
+                            GND
+
+        ┌─────────────────────────────────────────────────────┐
+        │        CATHODE CIRCUIT (Degeneration)              │
+        │                                                     │
+        │  Triode Cathode ──┬────── [Cathode Resistor]      │
+        │                   │       [18k Default]             │
+        │                [Bypass Cap]  │                      │
+        │                [10µF]   [Load R] (100k)            │
+        │                   │        │    │                  │
+        │                   └────┬───┴────┴────── OUTPUT_N   │
+        │                       │              (Inverted)    │
+        │                      GND                           │
+        │                                                     │
+        └─────────────────────────────────────────────────────┘
+
+BALANCED OUTPUT CONFIGURATION
+──────────────────────────────────────────────────────────────────────────────
+OUTPUT_P (Non-inverted)      Phase Relationship      OUTPUT_N (Inverted)
+    │                                                      │
+    ├─ Plate voltage          Direct from triode      Cathode circuit
+    ├─ Higher impedance       plate (highest gain)    (lower impedance)
+    └─ 180° difference ◄───────────────────────────► 180° phase shift
+       from OUTPUT_N                                  from OUTPUT_P
+
+Suitable for driving balanced/differential push-pull output stages
+or balanced line-level connections
+
+================================================================================
+KEY DESIGN PARAMETERS
+═════════════════════════════════════════════════════════════════════════════
+
+STANDARD CONFIGURATION (12AX7 Monoblock, ~10x gain)
+──────────────────────────────────────────────────────────────────────────────
+Parameter               Value           Notes
+─────────────────────────────────────────────────────────────────────────────
+Triode Type            12AX7            High-μ (≈100) preamp tube
+Plate Supply           330V             Typical audio amp voltage
+Plate Load Resistor    180 kΩ           Primary gain determining element
+Cathode Resistor       18 kΩ            Degeneration for stability
+Cathode Bypass Cap     10 µF            AC bypass for gain restoration
+Grid Bias Voltage      -2.0V            Fixed DC bias (negative)
+Input Grid Leak R      1 MΩ             High impedance
+Output Load            100 kΩ each      Balanced line level (2×100k)
+
+GAIN CALCULATION: Av ≈ 0.8 × (Rload / Rk) ≈ 0.8 × (180k / 18k) ≈ 8-10x
+
+FREQUENCY RESPONSE
+Bandwidth (-3dB)       ~20 Hz - 100 kHz  Audio range + extended HF
+Passband Gain Ripple   < 1 dB            Flatness across 20Hz-20kHz
+Phase Shift @ 1kHz     Near 180°         Inverted phase relationship
+
+CONFIGURABLE VARIANTS
+─────────────────────────────────────────────────────────────────────────────
+Config Name     Tube Type   Rload    Rk      Av      Target Application
+─────────────────────────────────────────────────────────────────────────────
+default         12AX7      180k     18k     ~10x    Standard monoblock preamp
+high_gain       12AX7      220k     12k     ~15x    Low-level MC cartridge
+ecc83           ECC83      180k     18k     ~10x    European variant (drop-in)
+low_gain        12AU7      100k     8.2k    ~8-10x  Output stage (lower Zout)
+
+================================================================================
+ANALYSIS OUTPUTS
+════════════════════════════════════════════════════════════════════════════
+
+FOR EACH CONFIGURATION RUN:
+
+PNG PLOTS (*_bode.png)
+──────────────────────────────────────────────────────────────────────────────
+2×2 Grid Layout:
+  ┌─────────────────────────────────────────────┬──────────────────────────────┐
+  │ Non-Inverted Output MAGNITUDE               │ Inverted Output MAGNITUDE    │
+  │ 20 dB gain shown                            │ Lower inverted phase gain    │
+  │ 20Hz - 100kHz frequency range               │ Inverse phase relationship   │
+  ├─────────────────────────────────────────────┼──────────────────────────────┤
+  │ Non-Inverted Output PHASE                   │ Inverted Output PHASE        │
+  │ ~180° phase shift typical                   │ ~0° (inverted reference)     │
+  │ Shows response across audio band            │ Differential drive ready     │
+  └─────────────────────────────────────────────┴──────────────────────────────┘
+
+JSON RESULTS (*_results.json)
+──────────────────────────────────────────────────────────────────────────────
+{
+  "config": { ... triode parameters ... },
+  "frequencies_hz": [...],
+  "gain_p_db": [...],                 // Non-inverted output magnitude
+  "phase_p_deg": [...],               // Non-inverted output phase
+  "gain_n_db": [...],                 // Inverted output magnitude
+  "phase_n_deg": [...],               // Inverted output phase
+  "metrics_p": {
+    "dc_gain_db": 20.14,
+    "measured_gain_linear": 10.08,
+    "bandwidth_3db_hz": 87500,
+    "phase_at_1khz_deg": -178.4,
+    "gain_ripple_passband_db": 0.32,
+    "theoretical_gain_linear": 10.0
+  },
+  "metrics_n": { ... inverted phase metrics ... }
+}
+
+COMMAND-LINE USAGE
+──────────────────────────────────────────────────────────────────────────────
+# Run standard 12AX7 configuration
+python amplifier_analysis.py --output-dir results/
+
+# High-gain variant for weak sources
+python amplifier_analysis.py --config high_gain --output-dir results/high_gain/
+
+# European ECC83 variant
+python amplifier_analysis.py --config ecc83 --output-dir results/ecc83/
+
+# 12AU7 output stage variant
+python amplifier_analysis.py --config low_gain --output-dir results/au7/
+
+# Run all examples
+python example_triode_amplifier.py
+
+# Suppress plots (batch mode)
+python amplifier_analysis.py --no-plot --output-dir results/batch/
+
+================================================================================
+TRIODE SPECIFICATIONS REFERENCE
+════════════════════════════════════════════════════════════════════════════
+
+Parameter                   12AX7/ECC83    12AU7      Notes
+─────────────────────────────────────────────────────────────────────────────
+Amplification Factor (μ)    ~100           ~20        Higher = more gain
+Plate Resistance (rp)       ~62 kΩ         ~10.5 kΩ   Limits gain at high R
+Transconductance (gm)       ~1.6 mS        ~3.8 mS    Higher = better linearity
+Max Plate Power Dissip.     0.88 W         1.0 W      Heat generation limit
+Max Plate Current           20 mA          40 mA      Supply current limit
+Typical Iq @ 330V+180k      1-2 mA         5-10 mA    Quiescent current
+Frequency Response          20Hz-20kHz     20Hz-100kHz Audio bandwidth
+Common Applications         Preamp         Output buf. Impedance/linearity
+Price (relative)            $              $$         12AU7 more expensive
+
+================================================================================
+DESIGN WORKFLOW
+════════════════════════════════════════════════════════════════════════════
+
+1. SELECT TRIODE TYPE
+   └─ Choose from 12AX7 (high gain), 12AU7 (low impedance), or variants
+
+2. SET TARGET GAIN
+   └─ Use formula: Av ≈ 0.8 × (Rload / Rk)
+   └─ Adjust Rload and Rk for desired gain (8x to 15x typical)
+
+3. CONFIGURE BIASING
+   └─ Set plate voltage (330-350V typical)
+   └─ Set grid bias voltage (-1 to -2.5V typical)
+   └─ Adjust for desired quiescent current
+
+4. RUN ANALYSIS
+   └─ Execute amplifier_analysis.py with configuration
+   └─ Review Bode plots and metrics
+   └─ Measure actual gain vs theoretical
+
+5. OPTIMIZE IF NEEDED
+   └─ Adjust component values iteratively
+   └─ Balance gain, bandwidth, and linearity
+   └─ Ensure stable operating point
+
+6. GENERATE OUTPUT
+   └─ Save PNG plots for documentation
+   └─ Export JSON data for further analysis
+   └─ Create design report with measurements
+
+================================================================================
+FEATURES SUMMARY
+════════════════════════════════════════════════════════════════════════════
+
+✓ AC Frequency Response Analysis      20 Hz to 100 kHz logarithmic sweep
+✓ Balanced/Differential Outputs       Non-inverted (plate) + Inverted (cathode)
+✓ Multiple Triode Support            12AX7, ECC83, 12AU7, extensible
+✓ Voltage Gain Control               Adjustable 8x to 15x via resistor ratio
+✓ Monoblock Configuration            Single-channel ready for stereo pairing
+✓ Behavioral Triode Model            Non-linearity, grid blocking modeled
+✓ Comprehensive Metrics              DC gain, bandwidth, phase, flatness
+✓ Publication-Ready Plots            2×2 Bode plots, both output phases
+✓ JSON Data Export                   Complete frequency response data
+✓ Command-Line Interface             Easy batch processing
+✓ Programmatic API                   Python integration for custom analysis
+✓ Multiple Configurations             4 predefined setups in configs.json
+✓ Comprehensive Documentation         User guide, design reference, examples
+✓ Extensible Framework               Ready for multi-stage, output stage designs
+
+================================================================================
+PROJECT STATISTICS
+════════════════════════════════════════════════════════════════════════════
+
+Source Code:
+  • amplifier_analysis.py           451 lines, 19 KB
+  • example_triode_amplifier.py     163 lines, 5.2 KB
+  • Total New Code                  614 lines, ~24 KB
+
+Configuration:
+  • configs.json                    4 predefined variants
+  • environment.yml                 Conda dependency list
+
+Documentation:
+  • README.md                       ~150 lines, 8.8 KB
+  • TRIODE_AMPLIFIER_DESIGN.md      ~180 lines, 7.0 KB
+  • IMPLEMENTATION_SUMMARY.md       ~230 lines, 8.0 KB
+  • Design notes & specifications   ~50+ KB total documentation
+
+Total Project Size:  ~70 KB (code + docs)
+Total Lines:         ~1400 lines (code + docs)
+
+================================================================================
